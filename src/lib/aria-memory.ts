@@ -103,10 +103,19 @@ export async function updateUserMemory(userId: string, patch: MemoryPatch): Prom
   return (updated ?? { ...current, ...next }) as AriaMemory
 }
 
-/** Reset complet (RGPD /aria/oubli-moi). */
-export async function forgetUserMemory(userId: string): Promise<void> {
-  const service = createServiceClient()
-  await service.from('aria_user_memory').update({ ...EMPTY_MEMORY, updated_at: new Date().toISOString() }).eq('user_id', userId)
+/** L'oubli est terminé quand la mémoire est effacée et les conversations archivées. */
+export async function forgetUserMemory(userId: string, service = createServiceClient()): Promise<void> {
+  await service
+    .from('aria_user_memory')
+    .update({ ...EMPTY_MEMORY, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .throwOnError()
+
+  await service
+    .from('aria_conversations')
+    .update({ archived: true })
+    .eq('user_id', userId)
+    .throwOnError()
 }
 
 /** Compose un fragment système à injecter dans le prompt Aria. */

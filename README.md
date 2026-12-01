@@ -46,10 +46,14 @@ Pas une app — un mouvement mondial.
 ## Développement
 
 ```bash
+npm ci --legacy-peer-deps
+npm run lint
 npm run dev       # http://localhost:3000
 npm run build     # production
 npx tsc --noEmit  # type check
 ```
+
+Le lint utilise le preset privé verrouillé dans `tooling/shared-packages.lock.json`. Dans un clone autonome, le premier lancement utilise GitHub CLI (`gh`) avec un accès en lecture à `puramapro-oss/purama-master`. Les lancements suivants vérifient la copie conservée dans `node_modules/.cache/purama-eslint`. Pour travailler hors ligne dès le premier lancement, définissez `PURAMA_SHARED_SOURCE` sur une copie de la révision privée indiquée dans le verrou. Le workspace PURAMA peut également fournir son dossier voisin `../packages/eslint-config-purama`. Dans ces trois cas, le lint vérifie les empreintes des deux fichiers avant de charger les règles.
 
 ## Documentation
 
