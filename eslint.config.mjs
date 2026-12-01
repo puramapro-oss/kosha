@@ -1,7 +1,9 @@
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { FlatCompat } from "@eslint/eslintrc";
-import puramaConfig from "@purama/eslint-config";
+import { loadSharedEslint } from "./scripts/shared-eslint.mjs";
+
+const puramaConfig = await loadSharedEslint();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
