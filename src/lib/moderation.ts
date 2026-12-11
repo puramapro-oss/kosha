@@ -45,9 +45,9 @@ ${content.slice(0, 2000)}
 """
 Score-le.`
 
-  let raw: { score?: number; reason?: string; categories?: string[] }
+  let raw: unknown
   try {
-    raw = await askAriaJSON<{ score?: number; reason?: string; categories?: string[] }>(SYSTEM, userMessage, {
+    raw = await askAriaJSON<unknown>(SYSTEM, userMessage, {
       model: MODEL_FAST,
       maxTokens: 256,
     })
@@ -62,13 +62,29 @@ Score-le.`
     }
   }
 
-  const score = Math.max(0, Math.min(100, Math.round(raw.score ?? 50)))
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return invalidResponse()
+  const { score, reason, categories } = raw as Record<string, unknown>
+  if (typeof score !== 'number' || !Number.isInteger(score) || score < 0 || score > 100 ||
+      typeof reason !== 'string' || !Array.isArray(categories) ||
+      !categories.every((category): category is string => typeof category === 'string')) {
+    return invalidResponse()
+  }
   const status: ModerationStatus = score < 30 ? 'published' : score < 70 ? 'pending_review' : 'blocked'
   return {
     score,
     status,
-    reason: (raw.reason ?? '').slice(0, 280),
-    categories: Array.isArray(raw.categories) ? raw.categories.map((c) => String(c).slice(0, 30)).slice(0, 8) : [],
+    reason: reason.slice(0, 280),
+    categories: categories.map((c) => c.slice(0, 30)).slice(0, 8),
     raw_score: score,
+  }
+}
+
+function invalidResponse(): ModerationResult {
+  return {
+    score: 50,
+    status: 'pending_review',
+    reason: 'La vérification automatique est incomplète. Une revue est nécessaire.',
+    categories: ['ai_invalid_response'],
+    raw_score: 50,
   }
 }
